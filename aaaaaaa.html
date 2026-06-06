@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CMMS Pro v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;800;900&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080b10;--sur:#0f1318;--card:#141920;--border:#1c2330;
+  --accent:#00c8f0;--green:#00e87a;--orange:#ff7040;--yellow:#ffc107;--red:#ff3355;
+  --text:#dde4ee;--muted:#4a5568;--grid:#141c28;
+  --font:'Vazirmatn',Tahoma,sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);font-family:var(--font);color:var(--text);direction:rtl;min-height:100vh}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--sur)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* HEADER */
+#header{background:var(--sur);border-bottom:1px solid var(--border);height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--accent),#006688);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.logo-text{font-size:15px;font-weight:900;color:var(--accent);letter-spacing:.5px}
+.logo-sub{font-size:11px;color:var(--muted)}
+nav{display:flex;gap:3px}
+.nav-btn{padding:6px 15px;border-radius:6px;border:none;cursor:pointer;font-size:12px;font-family:var(--font);background:transparent;color:var(--muted);transition:all .2s}
+.nav-btn.active{background:var(--accent);color:#060a0e;font-weight:700}
+.header-actions{display:flex;gap:6px;align-items:center}
+.hbtn{padding:5px 11px;border-radius:6px;border:none;cursor:pointer;font-size:11px;font-family:var(--font);background:var(--border);color:var(--text)}
+
+/* MAIN */
+main{padding:20px;max-width:1500px;margin:0 auto}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px}
+.card-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:14px}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.span2{grid-column:span 2}
+
+/* KPI CARD */
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;border-top:3px solid var(--c,var(--accent));position:relative;overflow:hidden}
+.kpi-card::before{content:'';position:absolute;top:0;right:0;width:60px;height:60px;background:var(--c,var(--accent));opacity:.06;border-radius:0 12px 0 60px}
+.kpi-val{font-size:28px;font-weight:900;color:var(--c,var(--accent));line-height:1}
+.kpi-unit{font-size:12px;font-weight:400;margin-right:3px}
+.kpi-label{font-size:11px;color:var(--muted);margin-top:5px}
+.kpi-sub{font-size:10px;color:var(--muted);margin-top:2px;opacity:.7}
+.kpi-icon{position:absolute;top:14px;left:14px;font-size:20px;opacity:.5}
+
+/* BTN */
+.btn{padding:8px 18px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-family:var(--font);font-weight:600;transition:.15s}
+.btn-primary{background:var(--accent);color:#060a0e}
+.btn-danger{background:#ff335522;color:var(--red);border:1px solid #ff335544}
+.btn-ghost{background:var(--border);color:var(--text)}
+.btn-sm{padding:4px 11px;font-size:11px;border-radius:6px}
+
+/* BADGE */
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600}
+
+/* INPUT */
+input,select,textarea{background:var(--sur);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-size:13px;font-family:var(--font);width:100%;outline:none;transition:border .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+label.lbl{font-size:11px;color:var(--muted);margin-bottom:4px;display:block}
+.field{display:flex;flex-direction:column;gap:4px}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:#000c;z-index:200;display:flex;align-items:center;justify-content:center}
+.modal-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:26px;width:560px;max-height:90vh;overflow-y:auto;direction:rtl}
+.modal-title{font-size:16px;font-weight:800;color:var(--accent);margin-bottom:20px}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{background:var(--sur);color:var(--muted);font-weight:700;padding:9px 12px;text-align:right;font-size:11px;letter-spacing:.5px;white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--border);transition:background .15s}
+tbody tr:hover{background:var(--sur)}
+tbody td{padding:9px 12px;vertical-align:middle}
+
+/* AVAIL BAR */
+.avail-bar{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:4px}
+.avail-fill{height:100%;border-radius:3px;transition:width .5s}
+
+/* MACHINE CARD */
+.machine-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;cursor:pointer;transition:all .2s;border-right:4px solid var(--mc,var(--accent))}
+.machine-card:hover{border-color:var(--accent);transform:translateY(-1px)}
+
+/* TABS */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:18px}
+.tab{padding:9px 20px;border:none;cursor:pointer;font-family:var(--font);font-size:13px;background:none;color:var(--muted);border-bottom:2px solid transparent;transition:all .2s}
+.tab.active{color:var(--accent);font-weight:700;border-bottom-color:var(--accent)}
+
+/* INSIGHT */
+.insight{background:var(--sur);border-radius:8px;padding:10px 14px;font-size:13px;display:flex;gap:8px;align-items:flex-start;border-right:3px solid var(--ic,var(--accent))}
+
+/* PERIOD SELECTOR */
+.period-btn{padding:5px 14px;border-radius:6px;border:1px solid var(--border);cursor:pointer;font-size:12px;font-family:var(--font);background:transparent;color:var(--muted);transition:all .2s}
+.period-btn.active{background:var(--accent);color:#060a0e;border-color:var(--accent);font-weight:700}
+
+/* MINI CHART */
+.mini-bar-wrap{display:flex;align-items:flex-end;gap:3px;height:40px}
+.mini-bar{flex:1;background:var(--accent);opacity:.6;border-radius:2px 2px 0 0;transition:height .4s}
+
+/* THRESHOLD INDICATOR */
+.thresh{display:flex;align-items:center;gap:6px;font-size:11px}
+.thresh-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .g4{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:1fr}
+  .g2{grid-template-columns:1fr}
+  main{padding:12px}
+  #header{padding:0 12px}
+  .logo-sub{display:none}
+}
+@media(max-width:480px){
+  .g4{grid-template-columns:1fr}
+}
+
+/* FADE IN */
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fadein{animation:fadeIn .25s ease}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div class="logo">
+    <div class="logo-icon">⚙️</div>
+    <span class="logo-text">CMMS Pro</span>
+    <span class="logo-sub">سیستم مدیریت نگهداری صنعتی</span>
+  </div>
+  <nav>
+    <button class="nav-btn active" onclick="showPage('dashboard')" id="nav-dashboard">📊 داشبورد</button>
+    <button class="nav-btn" onclick="showPage('machines')" id="nav-machines">🏭 دستگاه‌ها</button>
+  </nav>
+  <div class="header-actions">
+    <button class="hbtn" onclick="exportJSON()">⬇️ JSON</button>
+    <button class="hbtn" onclick="document.getElementById('import-file').click()">⬆️ ورودی</button>
+    <button class="hbtn" onclick="exportExcel()">📊 اکسل</button>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importJSON(this)"/>
+  </div>
+</div>
+
+<main id="main-content"></main>
+
+<!-- MODALS -->
+<div id="modal-machine" class="modal-bg" style="display:none" onclick="closeModal('modal-machine')">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-title" id="machine-modal-title">افزودن دستگاه</div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="field"><label class="lbl">نام دستگاه *</label><input id="mf-name" placeholder="مثال: پرس هیدرولیک A1"/></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field"><label class="lbl">محل استقرار</label><input id="mf-loc" placeholder="سالن ۱"/></div>
+        <div class="field"><label class="lbl">نوع دستگاه</label><input id="mf-type" placeholder="پرس، CNC..."/></div>
+      </div>
+      <div class="field"><label class="lbl">وضعیت</label>
+        <select id="mf-status"><option>فعال</option><option>خرابی</option><option>تعمیر</option></select>
+      </div>
+      <div class="field"><label class="lbl">زمان کارکرد در دوره (ساعت) — برای MTBF</label>
+        <input id="mf-runtime" type="number" placeholder="مثال: 2000"/></div>
+      <div class="field"><label class="lbl">یادداشت</label><textarea id="mf-notes" rows="2" placeholder="اطلاعات اضافه..."></textarea></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:20px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeModal('modal-machine')">انصراف</button>
+      <button class="btn btn-primary" onclick="saveMachine()">ذخیره</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-log" class="modal-bg" style="display:none" onclick="closeModal('modal-log')">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-title">ثبت رویداد خرابی</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="field"><label class="lbl">تاریخ *</label><input id="lf-date" placeholder="۱۴۰۳/۰۴/۱۵"/></div>
+      <div class="field"><label class="lbl">کد خرابی</label><input id="lf-code" placeholder="مثال: HYD-01"/></div>
+      <div class="field"><label class="lbl">تعداد خرابی *</label><input id="lf-failures" type="number" min="1" placeholder="۱"/></div>
+      <div class="field"><label class="lbl">زمان توقف (دقیقه) *</label><input id="lf-downtime" type="number" min="0" placeholder="۶۰"/></div>
+      <div class="field"><label class="lbl">نفر-ساعت</label><input id="lf-labor" type="number" min="0" step="0.5" placeholder="۲"/></div>
+      <div class="field"><label class="lbl">قطعه مصرفی</label><input id="lf-parts" placeholder="واشر ×۲، فیلتر ×۱"/></div>
+    </div>
+    <div class="field" style="margin-top:12px"><label class="lbl">شرح مختصر خرابی</label>
+      <textarea id="lf-desc" rows="2" placeholder="توضیح کوتاه علت یا نوع خرابی..."></textarea></div>
+    <div id="log-preview" style="display:none;margin-top:14px;background:var(--sur);border-radius:10px;padding:14px;display:flex;gap:24px;justify-content:center"></div>
+    <div style="display:flex;gap:10px;margin-top:18px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeModal('modal-log')">انصراف</button>
+      <button class="btn btn-primary" onclick="saveLog()">ثبت رویداد</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-settings" class="modal-bg" style="display:none" onclick="closeModal('modal-settings')">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-title">⚙️ تنظیمات دستگاه</div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div style="background:var(--sur);border-radius:10px;padding:14px">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px;font-weight:700">🎯 اهداف شاخص‌ها</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="field"><label class="lbl">هدف Availability (٪)</label><input id="st-avail-target" type="number" min="0" max="100" placeholder="90"/></div>
+          <div class="field"><label class="lbl">حداقل قابل قبول Availability (٪)</label><input id="st-avail-min" type="number" min="0" max="100" placeholder="80"/></div>
+          <div class="field"><label class="lbl">هدف MTBF (دقیقه)</label><input id="st-mtbf-target" type="number" placeholder="300"/></div>
+          <div class="field"><label class="lbl">حداکثر قابل قبول MTTR (دقیقه)</label><input id="st-mttr-max" type="number" placeholder="60"/></div>
+        </div>
+      </div>
+      <div style="background:var(--sur);border-radius:10px;padding:14px">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px;font-weight:700">📅 دوره محاسبه شاخص‌ها</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="period-btn active" id="pb-1m" onclick="setPeriod('1m')">۱ ماهه</button>
+          <button class="period-btn" id="pb-3m" onclick="setPeriod('3m')">۳ ماهه</button>
+          <button class="period-btn" id="pb-6m" onclick="setPeriod('6m')">۶ ماهه</button>
+          <button class="period-btn" id="pb-1y" onclick="setPeriod('1y')">۱ ساله</button>
+          <button class="period-btn" id="pb-all" onclick="setPeriod('all')">همه</button>
+        </div>
+      </div>
+      <div style="background:var(--sur);border-radius:10px;padding:14px">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;font-weight:700">⏱️ زمان کارکرد دوره (ساعت)</div>
+        <input id="st-runtime" type="number" placeholder="زمان کارکرد دستگاه در دوره انتخابی (ساعت)"/>
+        <div style="font-size:10px;color:var(--muted);margin-top:5px">این مقدار برای محاسبه دقیق MTBF استفاده می‌شود</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:20px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeModal('modal-settings')">انصراف</button>
+      <button class="btn btn-primary" onclick="saveSettings()">ذخیره تنظیمات</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// DATA LAYER
+// ═══════════════════════════════════════════════════
+const SEED_MACHINES = [
+  {id:1,name:'پرس هیدرولیک A1',location:'سالن ۱',type:'پرس',status:'فعال',notes:'',runtime:2000,
+   settings:{availTarget:90,availMin:80,mtbfTarget:300,mttrMax:60,period:'3m'}},
+  {id:2,name:'دای‌کاست B3',location:'سالن ۲',type:'ریخته‌گری',status:'خرابی',notes:'',runtime:1500,
+   settings:{availTarget:88,availMin:78,mtbfTarget:250,mttrMax:80,period:'3m'}},
+  {id:3,name:'CNC فرز C2',location:'سالن ۳',type:'ماشین‌کاری',status:'فعال',notes:'',runtime:2200,
+   settings:{availTarget:92,availMin:85,mtbfTarget:400,mttrMax:40,period:'6m'}},
+];
+const SEED_LOGS = [
+  {id:1,machineId:1,date:'1403/01/15',failureCode:'HYD-01',failures:2,downtime:45,labor:3,parts:'واشر هیدرولیک ×۲',desc:'نشتی روغن سیستم هیدرولیک'},
+  {id:2,machineId:1,date:'1403/02/10',failureCode:'HYD-02',failures:1,downtime:30,labor:2,parts:'پمپ هیدرولیک ×۱',desc:'خرابی پمپ هیدرولیک'},
+  {id:3,machineId:1,date:'1403/03/05',failureCode:'EL-01',failures:3,downtime:60,labor:4,parts:'شیر برقی ×۱، واشر ×۳',desc:'خرابی شیر برقی + نشتی'},
+  {id:4,machineId:2,date:'1403/01/20',failureCode:'INJ-01',failures:4,downtime:120,labor:6,parts:'نازل ×۲، فیلتر ×۱',desc:'گرفتگی نازل سیستم تزریق'},
+  {id:5,machineId:2,date:'1403/02/18',failureCode:'CL-01',failures:3,downtime:90,labor:5,parts:'پمپ آب ×۱',desc:'خرابی سیستم خنک‌کاری'},
+  {id:6,machineId:3,date:'1403/01/25',failureCode:'TL-01',failures:1,downtime:20,labor:1,parts:'تیغه فرز ×۳',desc:'شکست تیغه فرز'},
+  {id:7,machineId:3,date:'1403/03/12',failureCode:'SW-01',failures:1,downtime:15,labor:1.5,parts:'—',desc:'خطای نرم‌افزاری CNC'},
+];
+
+function load(k,fb){try{const v=localStorage.getItem(k);return v?JSON.parse(v):fb}catch{return fb}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+
+let machines = load('cmms2_machines', SEED_MACHINES);
+let logs     = load('cmms2_logs',     SEED_LOGS);
+let page     = 'dashboard';
+let selectedMachineId = null;
+let editMachineId     = null;
+let currentPeriod     = '3m';
+
+function saveMachines(){save('cmms2_machines',machines)}
+function saveLogs(){save('cmms2_logs',logs)}
+
+// ═══════════════════════════════════════════════════
+// KPI ENGINE
+// ═══════════════════════════════════════════════════
+function calcKPI(logArr, runtimeHours){
+  const totalDT   = logArr.reduce((s,l)=>s+Number(l.downtime),0);
+  const totalFail = logArr.reduce((s,l)=>s+Number(l.failures),0);
+  const totalLab  = logArr.reduce((s,l)=>s+Number(l.labor||0),0);
+  const runtimeMin= (Number(runtimeHours)||0)*60;
+  const mtbf  = totalFail && runtimeMin ? +(runtimeMin/totalFail).toFixed(1) : 0;
+  const mttr  = totalFail ? +(totalDT/totalFail).toFixed(1) : 0;
+  const avail = (mtbf+mttr) ? +((mtbf/(mtbf+mttr))*100).toFixed(1) : (runtimeMin?100:0);
+  return {mtbf,mttr,avail,totalDT,totalFail,totalLab,runtimeMin,count:logArr.length};
+}
+
+function filterByPeriod(logArr, period){
+  if(period==='all') return logArr;
+  const now = new Date();
+  const months = period==='1m'?1:period==='3m'?3:period==='6m'?6:12;
+  return logArr.filter(l=>{
+    const parts = l.date.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).split('/');
+    if(parts.length<3) return true;
+    const approxDate = new Date(parseInt(parts[0])+621, parseInt(parts[1])-1, parseInt(parts[2]));
+    const cutoff = new Date(now); cutoff.setMonth(cutoff.getMonth()-months);
+    return approxDate >= cutoff;
+  });
+}
+
+function getMachineLogs(machineId, period='all'){
+  const ml = logs.filter(l=>l.machineId===machineId);
+  return filterByPeriod(ml, period);
+}
+
+// ═══════════════════════════════════════════════════
+// PAGES
+// ═══════════════════════════════════════════════════
+function showPage(p, machineId=null){
+  page = p;
+  selectedMachineId = machineId;
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const navTarget = machineId ? 'machines' : p;
+  const nb = document.getElementById('nav-'+navTarget);
+  if(nb) nb.classList.add('active');
+  render();
+}
+
+function render(){
+  const el = document.getElementById('main-content');
+  el.className = 'fadein';
+  void el.offsetWidth;
+  if(page==='dashboard') el.innerHTML = renderDashboard();
+  else if(page==='machines' && !selectedMachineId) el.innerHTML = renderMachineList();
+  else if(page==='detail' && selectedMachineId) el.innerHTML = renderDetail(selectedMachineId);
+}
+
+// ─── DASHBOARD ───────────────────────────────────
+function renderDashboard(){
+  const allLogs = logs;
+  const totalRuntime = machines.reduce((s,m)=>s+Number(m.runtime||0),0);
+  const gKpi = calcKPI(allLogs, totalRuntime);
+  const sc = {فعال:0,خرابی:0,تعمیر:0};
+  machines.forEach(m=>{if(sc[m.status]!==undefined)sc[m.status]++});
+  const availColor = gKpi.avail>90?'var(--green)':gKpi.avail>80?'var(--yellow)':'var(--red)';
+
+  const top5 = machines.map(m=>{
+    const ml = getMachineLogs(m.id,'all');
+    return {...m,...calcKPI(ml,m.runtime)};
+  }).sort((a,b)=>b.totalDT-a.totalDT).slice(0,5);
+
+  const recentLogs = [...logs].sort((a,b)=>b.id-a.id).slice(0,6).map(l=>({
+    ...l, mName: machines.find(m=>m.id===l.machineId)?.name||'—'
+  }));
+
+  // Failure by machine pie data text
+  const pieData = machines.map(m=>({
+    name:m.name.split(' ').slice(0,2).join(' '),
+    val:logs.filter(l=>l.machineId===m.id).reduce((s,l)=>s+l.failures,0)
+  })).filter(x=>x.val>0);
+  const maxPie = Math.max(...pieData.map(x=>x.val),1);
+
+  return `
+  <div style="display:flex;flex-direction:column;gap:20px">
+    <div class="g4">
+      ${kpiBox('🏭','کل دستگاه‌ها',machines.length,'دستگاه','var(--accent)','MTBF=(کارکرد÷خرابی)')}
+      ${kpiBox('⏱️','MTBF میانگین',gKpi.mtbf,'دقیقه','var(--accent)','زمان کارکرد ÷ خرابی')}
+      ${kpiBox('🔧','MTTR میانگین',gKpi.mttr,'دقیقه','var(--yellow)','توقف ÷ تعداد خرابی')}
+      ${kpiBox('📊','دسترس‌پذیری',gKpi.avail,'٪',availColor,'MTBF/(MTBF+MTTR)×100')}
+    </div>
+
+    <div class="g3">
+      <div class="card">
+        <div class="card-title">وضعیت دستگاه‌ها</div>
+        ${Object.entries(sc).map(([st,n])=>`
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border)">
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="width:10px;height:10px;border-radius:50%;background:${statusColor(st)}"></div>
+              <span style="font-size:13px">${st}</span>
+            </div>
+            <span style="font-size:24px;font-weight:900;color:${statusColor(st)}">${n}</span>
+          </div>`).join('')}
+        <div style="margin-top:12px;padding:8px;background:var(--sur);border-radius:8px;font-size:11px;color:var(--muted)">
+          کل توقف: <b style="color:var(--red)">${gKpi.totalDT}</b> دق &nbsp;|&nbsp; کل خرابی: <b style="color:var(--orange)">${gKpi.totalFail}</b>
+        </div>
+      </div>
+
+      <div class="card span2">
+        <div class="card-title">توزیع خرابی به ازای دستگاه</div>
+        ${pieData.length===0?'<div style="color:var(--muted);text-align:center;padding:30px">داده‌ای موجود نیست</div>':
+          pieData.map((d,i)=>`
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+            <div style="width:100px;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.name}</div>
+            <div style="flex:1;height:18px;background:var(--border);border-radius:4px;overflow:hidden">
+              <div style="width:${Math.round(d.val/maxPie*100)}%;height:100%;background:${['var(--accent)','var(--orange)','var(--green)','var(--yellow)','var(--red)'][i%5]};border-radius:4px;transition:width .5s"></div>
+            </div>
+            <div style="font-size:12px;font-weight:700;width:20px;text-align:left">${d.val}</div>
+          </div>`).join('')
+        }
+      </div>
+    </div>
+
+    <div class="g2">
+      <div class="card">
+        <div class="card-title">پر‌توقف‌ترین دستگاه‌ها</div>
+        ${top5.map((m,i)=>`
+          <div onclick="showPage('detail',${m.id})" style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer">
+            <span style="font-size:16px;font-weight:900;color:var(--muted);width:20px;text-align:center">${i+1}</span>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:600">${m.name}</div>
+              <div style="font-size:11px;color:var(--muted)">توقف: ${m.totalDT} دق | خرابی: ${m.totalFail}</div>
+            </div>
+            ${miniAvail(m.avail)}
+          </div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="card-title">آخرین رویدادها</div>
+        ${recentLogs.length===0?'<div style="color:var(--muted);text-align:center;padding:20px">رویدادی ثبت نشده</div>':
+          recentLogs.map(l=>`
+          <div style="padding:9px 0;border-bottom:1px solid var(--border)">
+            <div style="display:flex;justify-content:space-between;margin-bottom:2px">
+              <span style="font-size:12px;font-weight:600">${l.mName}</span>
+              <span style="font-size:11px;color:var(--muted)">${l.date}</span>
+            </div>
+            <div style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${l.desc||'—'}</div>
+            <div style="display:flex;gap:6px;margin-top:4px">
+              <span style="background:var(--accent)15;color:var(--accent);border:1px solid var(--accent)30;border-radius:5px;padding:1px 7px;font-size:10px">توقف: ${l.downtime} دق</span>
+              ${l.failureCode?`<span style="background:var(--yellow)15;color:var(--yellow);border:1px solid var(--yellow)30;border-radius:5px;padding:1px 7px;font-size:10px">${l.failureCode}</span>`:''}
+            </div>
+          </div>`).join('')
+        }
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─── MACHINE LIST ─────────────────────────────────
+function renderMachineList(){
+  return `
+  <div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+      <div>
+        <div style="font-size:20px;font-weight:800">مدیریت دستگاه‌ها</div>
+        <div style="font-size:12px;color:var(--muted)">${machines.length} دستگاه ثبت‌شده</div>
+      </div>
+      <button class="btn btn-primary" onclick="openAddMachine()">+ افزودن دستگاه</button>
+    </div>
+    <div class="g2">
+      ${machines.map(m=>{
+        const ml = getMachineLogs(m.id,'all');
+        const kpi = calcKPI(ml,m.runtime);
+        const col = statusColor(m.status);
+        return `
+        <div class="machine-card" style="--mc:${col}" onclick="showPage('detail',${m.id})">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+            <div>
+              <div style="font-size:15px;font-weight:700;margin-bottom:3px">${m.name}</div>
+              <div style="font-size:12px;color:var(--muted)">📍 ${m.location} &nbsp;|&nbsp; 🔩 ${m.type}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+              <span class="badge" style="background:${col}22;color:${col};border:1px solid ${col}44">${m.status}</span>
+              <div style="display:flex;gap:4px" onclick="event.stopPropagation()">
+                <button class="btn btn-ghost btn-sm" onclick="openEditMachine(${m.id})">✏️</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteMachine(${m.id})">🗑️</button>
+              </div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
+            ${miniStat('MTBF',kpi.mtbf,'دق','var(--accent)')}
+            ${miniStat('MTTR',kpi.mttr,'دق','var(--yellow)')}
+            ${miniStat('دسترسی',kpi.avail,'٪',kpi.avail>90?'var(--green)':kpi.avail>80?'var(--yellow)':'var(--red)')}
+          </div>
+          <div class="avail-bar"><div class="avail-fill" style="width:${Math.min(kpi.avail,100)}%;background:${kpi.avail>90?'var(--green)':kpi.avail>80?'var(--yellow)':'var(--red)'}"></div></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:7px">${ml.length} رویداد | توقف کل: ${kpi.totalDT} دق | نفر-ساعت: ${kpi.totalLab}</div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+// ─── DETAIL PAGE ──────────────────────────────────
+function renderDetail(mid){
+  const m = machines.find(x=>x.id===mid);
+  if(!m) return '<div>دستگاه یافت نشد</div>';
+  const st = m.settings||{};
+  const period = st.period||'all';
+  const ml = getMachineLogs(mid, period);
+  const kpi = calcKPI(ml, m.runtime);
+  const col = statusColor(m.status);
+  const availColor = kpi.avail>=(st.availTarget||90)?'var(--green)':kpi.avail>=(st.availMin||80)?'var(--yellow)':'var(--red)';
+
+  // Failure frequency by code
+  const codeFreq = {};
+  ml.forEach(l=>{if(l.failureCode)codeFreq[l.failureCode]=(codeFreq[l.failureCode]||0)+l.failures});
+  const topCode = Object.entries(codeFreq).sort((a,b)=>b[1]-a[1]);
+  const maxCode = Math.max(...Object.values(codeFreq),1);
+
+  // AI insights
+  const insights = generateInsights(kpi, ml, m, st);
+
+  return `
+  <div>
+    <!-- Breadcrumb -->
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;font-size:12px;color:var(--muted)">
+      <button onclick="showPage('machines')" style="background:none;border:none;color:var(--accent);cursor:pointer;font-family:var(--font);font-size:12px">← دستگاه‌ها</button>
+      <span>/</span><span>${m.name}</span>
+    </div>
+
+    <!-- Header -->
+    <div class="card" style="margin-bottom:18px;border-right:4px solid ${col}">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <div>
+          <div style="font-size:21px;font-weight:800;margin-bottom:4px">${m.name}</div>
+          <div style="font-size:12px;color:var(--muted)">📍 ${m.location} &nbsp;|&nbsp; 🔩 ${m.type}</div>
+          ${m.notes?`<div style="font-size:11px;color:var(--muted);margin-top:3px;font-style:italic">${m.notes}</div>`:''}
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span class="badge" style="background:${col}22;color:${col};border:1px solid ${col}44">${m.status}</span>
+          <button class="btn btn-ghost btn-sm" onclick="openSettings(${mid})">⚙️ تنظیمات</button>
+          <button class="btn btn-ghost btn-sm" onclick="openEditMachine(${mid})">✏️</button>
+          <button class="btn btn-primary" onclick="openAddLog(${mid})">+ ثبت رویداد</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteMachine(${mid})">🗑️</button>
+        </div>
+      </div>
+      <!-- Period indicator -->
+      <div style="margin-top:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <span style="font-size:11px;color:var(--muted)">دوره محاسبه:</span>
+        ${['1m','3m','6m','1y','all'].map(p=>`
+          <button class="period-btn ${period===p?'active':''}" onclick="changePeriod(${mid},'${p}')">${p==='1m'?'۱ ماه':p==='3m'?'۳ ماه':p==='6m'?'۶ ماه':p==='1y'?'۱ سال':'همه'}</button>
+        `).join('')}
+        <span style="font-size:11px;color:var(--muted);margin-right:auto">زمان کارکرد: ${m.runtime||0} ساعت</span>
+      </div>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="g4" style="margin-bottom:18px">
+      ${kpiBoxThresh('⏱️','MTBF',kpi.mtbf,'دقیقه','var(--accent)',st.mtbfTarget,'var(--green)')}
+      ${kpiBoxThresh('🔧','MTTR',kpi.mttr,'دقیقه','var(--yellow)',st.mttrMax,'var(--red)',true)}
+      ${kpiBoxThresh('📊','دسترس‌پذیری',kpi.avail,'٪',availColor,st.availTarget,'var(--green)')}
+      ${kpiBox('⚡','کل خرابی‌ها',kpi.totalFail,'بار','var(--red)',`توقف: ${kpi.totalDT} دق`)}
+    </div>
+
+    <!-- Thresholds status -->
+    ${st.availTarget?`
+    <div class="card" style="margin-bottom:18px;padding:14px">
+      <div style="display:flex;gap:20px;flex-wrap:wrap">
+        ${threshRow('Availability',kpi.avail,'٪',st.availTarget,st.availMin,false)}
+        ${threshRow('MTBF',kpi.mtbf,'دق',st.mtbfTarget,null,false)}
+        ${threshRow('MTTR',kpi.mttr,'دق',st.mttrMax,null,true)}
+      </div>
+    </div>`:''}
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" id="tab-logs" onclick="switchTab('logs',${mid})">📋 جدول رویدادها</button>
+      <button class="tab" id="tab-charts" onclick="switchTab('charts',${mid})">📈 نمودارها</button>
+      <button class="tab" id="tab-ai" onclick="switchTab('ai',${mid})">🤖 تحلیل AI</button>
+    </div>
+
+    <div id="tab-content">
+      ${renderLogsTab(ml, mid)}
+    </div>
+  </div>`;
+}
+
+function renderLogsTab(ml, mid){
+  if(ml.length===0) return `
+    <div class="card" style="text-align:center;padding:48px;color:var(--muted)">
+      <div style="font-size:40px;margin-bottom:12px">📭</div>
+      <div>هنوز رویدادی ثبت نشده</div>
+      <button class="btn btn-primary" style="margin-top:16px" onclick="openAddLog(${mid})">+ ثبت اولین رویداد</button>
+    </div>`;
+
+  // Per-row KPI
+  return `
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div class="card-title" style="margin-bottom:0">جدول رویدادهای خرابی</div>
+      <button class="btn btn-ghost btn-sm" onclick="exportExcelMachine(${mid})">📊 خروجی اکسل</button>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>تاریخ</th><th>کد خرابی</th><th>شرح</th>
+            <th>تعداد خرابی</th><th>توقف (دق)</th><th>MTTR این رویداد</th>
+            <th>MTBF انباشته</th><th>Avail انباشته</th>
+            <th>نفر-ساعت</th><th>قطعه مصرفی</th><th>عملیات</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${renderLogRows(ml, mid)}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function renderLogRows(ml, mid){
+  let cumFail=0, cumDT=0;
+  const m = machines.find(x=>x.id===mid);
+  const runtimeMin = (m?.runtime||0)*60;
+  return [...ml].sort((a,b)=>a.id-b.id).map((l,i)=>{
+    cumFail += Number(l.failures);
+    cumDT   += Number(l.downtime);
+    const rowMttr = l.failures ? +(l.downtime/l.failures).toFixed(1) : 0;
+    const cumMtbf = cumFail && runtimeMin ? +(runtimeMin/cumFail).toFixed(1) : '—';
+    const cumAvail= (typeof cumMtbf==='number' && cumMtbf+rowMttr) ? +((cumMtbf/(cumMtbf+rowMttr))*100).toFixed(1) : '—';
+    const availCol = typeof cumAvail==='number'?(cumAvail>90?'var(--green)':cumAvail>80?'var(--yellow)':'var(--red)'):'var(--muted)';
+    return `<tr>
+      <td style="color:var(--muted)">${i+1}</td>
+      <td style="font-weight:600;white-space:nowrap">${l.date}</td>
+      <td><span style="background:var(--yellow)18;color:var(--yellow);padding:2px 8px;border-radius:5px;font-size:11px;font-weight:700">${l.failureCode||'—'}</span></td>
+      <td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)">${l.desc||'—'}</td>
+      <td style="text-align:center;color:var(--orange);font-weight:700">${l.failures}</td>
+      <td style="text-align:center;color:var(--red)">${l.downtime}</td>
+      <td style="text-align:center;color:var(--yellow)">${rowMttr}</td>
+      <td style="text-align:center;color:var(--accent)">${cumMtbf}</td>
+      <td style="text-align:center;color:${availCol};font-weight:700">${cumAvail}${typeof cumAvail==='number'?'٪':''}</td>
+      <td style="text-align:center;color:var(--muted)">${l.labor||0}</td>
+      <td style="font-size:11px;color:var(--muted);max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${l.parts||'—'}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteLog(${l.id},${mid})">🗑️</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderChartsTab(ml, mid){
+  const rows = [...ml].sort((a,b)=>a.id-b.id);
+  const m = machines.find(x=>x.id===mid);
+  const runtimeMin = (m?.runtime||0)*60;
+  let cumFail=0, cumDT=0;
+  const chartData = rows.map((l,i)=>{
+    cumFail+=Number(l.failures); cumDT+=Number(l.downtime);
+    const mtbf= cumFail&&runtimeMin?+(runtimeMin/cumFail).toFixed(0):0;
+    const mttr= cumFail?+(cumDT/cumFail).toFixed(0):0;
+    const avail=(mtbf+mttr)?+((mtbf/(mtbf+mttr))*100).toFixed(1):0;
+    return {label:`ر${i+1}`,downtime:l.downtime,mtbf,mttr,avail,failures:l.failures};
+  });
+
+  const maxDT = Math.max(...chartData.map(d=>d.downtime),1);
+  const maxMTBF = Math.max(...chartData.map(d=>d.mtbf),1);
+
+  return `
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <div class="g2">
+      <div class="card">
+        <div class="card-title">روند زمان توقف (دقیقه)</div>
+        ${simpleBarChart(chartData,'downtime',maxDT,'var(--red)')}
+      </div>
+      <div class="card">
+        <div class="card-title">روند MTBF انباشته (دقیقه)</div>
+        ${simpleBarChart(chartData,'mtbf',maxMTBF,'var(--accent)')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">روند دسترس‌پذیری انباشته (٪)</div>
+      ${availChart(chartData)}
+    </div>
+  </div>`;
+}
+
+function renderAITab(ml, mid){
+  const m = machines.find(x=>x.id===mid);
+  const kpi = calcKPI(ml, m?.runtime||0);
+  const st = m?.settings||{};
+  const insights = generateInsights(kpi,ml,m,st);
+
+  const codeFreq={};
+  ml.forEach(l=>{if(l.failureCode)codeFreq[l.failureCode]=(codeFreq[l.failureCode]||0)+l.failures});
+  const topCode=Object.entries(codeFreq).sort((a,b)=>b[1]-a[1]);
+  const maxCode=Math.max(...Object.values(codeFreq),1);
+
+  const pmSugg=[];
+  if(kpi.avail<90) pmSugg.push('بازرسی هفتگی سیستم‌های اصلی');
+  if(kpi.mttr>(st.mttrMax||60)) pmSugg.push('پیش‌انبار قطعات یدکی پرمصرف برای کاهش MTTR');
+  pmSugg.push('کالیبراسیون ماهانه سنسورها');
+  pmSugg.push('آموزش اپراتور برای شناسایی زودهنگام خرابی');
+  pmSugg.push('مستندسازی دقیق رویدادها برای تحلیل بهتر');
+
+  return `
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <div class="card" style="border-top:3px solid var(--accent)">
+      <div class="card-title">🤖 تحلیل هوشمند</div>
+      ${insights.length===0?'<div style="color:var(--muted);text-align:center;padding:20px">داده کافی وجود ندارد</div>':
+        insights.map(ins=>`<div class="insight" style="--ic:${ins.color};margin-bottom:8px">${ins.icon} ${ins.text}</div>`).join('')}
+    </div>
+    ${topCode.length?`
+    <div class="card">
+      <div class="card-title">📊 بیشترین کدهای خرابی</div>
+      ${topCode.map(([code,cnt])=>`
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+          <span style="background:var(--yellow)18;color:var(--yellow);padding:2px 8px;border-radius:5px;font-size:11px;font-weight:700;width:80px;text-align:center">${code}</span>
+          <div style="flex:1;height:16px;background:var(--border);border-radius:4px;overflow:hidden">
+            <div style="width:${Math.round(cnt/maxCode*100)}%;height:100%;background:var(--orange);border-radius:4px"></div>
+          </div>
+          <span style="font-size:12px;font-weight:700;color:var(--orange)">${cnt}</span>
+        </div>`).join('')}
+    </div>`:''}
+    <div class="card">
+      <div class="card-title">📐 فرمول‌های محاسباتی</div>
+      ${[['MTBF','زمان کارکرد (دقیقه) ÷ تعداد خرابی',kpi.mtbf+' دقیقه','var(--accent)'],
+         ['MTTR','توقف کل ÷ تعداد خرابی',kpi.mttr+' دقیقه','var(--yellow)'],
+         ['Availability','MTBF ÷ (MTBF+MTTR) × ۱۰۰',kpi.avail+'٪',kpi.avail>90?'var(--green)':kpi.avail>80?'var(--yellow)':'var(--red)']
+        ].map(([n,f,v,c])=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;background:var(--sur);border-radius:8px;padding:9px 14px;margin-bottom:8px">
+          <div><span style="color:${c};font-weight:700;margin-left:10px">${n}</span><span style="font-size:11px;color:var(--muted)">${f}</span></div>
+          <span style="color:${c};font-weight:800">${v}</span>
+        </div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">🛠️ پیشنهادات PM پیشگیرانه</div>
+      ${pmSugg.map(s=>`<div class="insight" style="--ic:var(--accent);margin-bottom:8px">🔵 ${s}</div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function switchTab(tab, mid){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+tab)?.classList.add('active');
+  const ml = getMachineLogs(mid, machines.find(m=>m.id===mid)?.settings?.period||'all');
+  const tc = document.getElementById('tab-content');
+  if(tab==='logs') tc.innerHTML = renderLogsTab(ml, mid);
+  else if(tab==='charts') tc.innerHTML = renderChartsTab(ml, mid);
+  else if(tab==='ai') tc.innerHTML = renderAITab(ml, mid);
+}
+
+function changePeriod(mid, period){
+  const m = machines.find(x=>x.id===mid);
+  if(m){ if(!m.settings)m.settings={};m.settings.period=period;saveMachines(); }
+  showPage('detail', mid);
+}
+
+// ═══════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════
+function statusColor(s){ return s==='فعال'?'var(--green)':s==='خرابی'?'var(--red)':'var(--yellow)'; }
+
+function kpiBox(icon,label,value,unit,color,sub=''){
+  return `<div class="kpi-card" style="--c:${color}">
+    <span class="kpi-icon">${icon}</span>
+    <div class="kpi-val">${value}<span class="kpi-unit">${unit}</span></div>
+    <div class="kpi-label">${label}</div>
+    ${sub?`<div class="kpi-sub">${sub}</div>`:''}
+  </div>`;
+}
+
+function kpiBoxThresh(icon,label,value,unit,color,target,targetColor,isMax=false){
+  const ok = target?(isMax?value<=target:value>=target):true;
+  const statusIcon = target?(ok?'✅':'⚠️'):'';
+  return `<div class="kpi-card" style="--c:${color}">
+    <span class="kpi-icon">${icon}</span>
+    <div class="kpi-val">${value}<span class="kpi-unit">${unit}</span> <span style="font-size:14px">${statusIcon}</span></div>
+    <div class="kpi-label">${label}</div>
+    ${target?`<div class="kpi-sub">${isMax?'حداکثر':'هدف'}: ${target}${unit}</div>`:''}
+  </div>`;
+}
+
+function threshRow(name, val, unit, target, min, isMax){
+  if(!target) return '';
+  const ok = isMax?val<=target:val>=target;
+  const warn = min && !isMax ? val<target && val>=min : false;
+  const color = ok?'var(--green)':warn?'var(--yellow)':'var(--red)';
+  const icon = ok?'✅':warn?'⚠️':'🔴';
+  return `<div class="thresh">
+    <div class="thresh-dot" style="background:${color}"></div>
+    <span style="font-size:12px">${icon} <b>${name}</b>: ${val}${unit} / هدف: ${target}${unit}</span>
+  </div>`;
+}
+
+function miniStat(label,value,unit,color){
+  return `<div style="background:var(--sur);border-radius:8px;padding:8px 10px;text-align:center">
+    <div style="font-size:15px;font-weight:700;color:${color}">${value}<span style="font-size:10px">${unit}</span></div>
+    <div style="font-size:10px;color:var(--muted)">${label}</div>
+  </div>`;
+}
+
+function miniAvail(val){
+  const c=val>90?'var(--green)':val>80?'var(--yellow)':'var(--red)';
+  return `<div style="width:70px">
+    <div style="font-size:11px;color:${c};text-align:center;font-weight:700">${val}٪</div>
+    <div class="avail-bar"><div class="avail-fill" style="width:${Math.min(val,100)}%;background:${c}"></div></div>
+  </div>`;
+}
+
+function simpleBarChart(data, key, maxVal, color){
+  if(!data.length) return '<div style="color:var(--muted);text-align:center;padding:20px">داده‌ای موجود نیست</div>';
+  return `<div style="display:flex;align-items:flex-end;gap:4px;height:100px;padding:0 4px">
+    ${data.map(d=>{
+      const h=Math.max(4,Math.round(d[key]/maxVal*90));
+      return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px">
+        <span style="font-size:9px;color:var(--muted)">${d[key]}</span>
+        <div style="width:100%;height:${h}px;background:${color};border-radius:3px 3px 0 0;opacity:.8"></div>
+        <span style="font-size:9px;color:var(--muted)">${d.label}</span>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function availChart(data){
+  if(!data.length) return '<div style="color:var(--muted);text-align:center;padding:20px">داده‌ای موجود نیست</div>';
+  const h=80;
+  return `<div style="display:flex;align-items:flex-end;gap:4px;height:${h+30}px;padding:0 4px">
+    ${data.map(d=>{
+      const pct=Math.min(d.avail,100);
+      const barH=Math.max(4,Math.round(pct/100*h));
+      const c=d.avail>90?'var(--green)':d.avail>80?'var(--yellow)':'var(--red)';
+      return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px">
+        <span style="font-size:9px;color:${c}">${d.avail}٪</span>
+        <div style="width:100%;height:${barH}px;background:${c};border-radius:3px 3px 0 0;opacity:.8"></div>
+        <span style="font-size:9px;color:var(--muted)">${d.label}</span>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function generateInsights(kpi, ml, m, st){
+  const ins=[];
+  const keywords=['هیدرولیک','تزریق','خنک‌کاری','موتور','برق','نازل','پمپ','ابزار','CNC','بلبرینگ','تسمه'];
+  const freq={};
+  ml.forEach(l=>keywords.forEach(w=>{if(l.desc?.includes(w))freq[w]=(freq[w]||0)+1}));
+  const topKW=Object.entries(freq).sort((a,b)=>b[1]-a[1])[0];
+  if(topKW) ins.push({color:'var(--yellow)',icon:'⚙️',text:`بیشترین خرابی مربوط به «${topKW[0]}» — ${topKW[1]} رویداد`});
+  if(kpi.avail<(st.availMin||80)) ins.push({color:'var(--red)',icon:'🔴',text:`دسترس‌پذیری بحرانی (${kpi.avail}٪) — زیر حد قابل قبول`});
+  else if(kpi.avail<(st.availTarget||90)) ins.push({color:'var(--yellow)',icon:'🟡',text:`دسترس‌پذیری (${kpi.avail}٪) زیر هدف — برنامه‌ریزی PM توصیه می‌شود`});
+  else ins.push({color:'var(--green)',icon:'🟢',text:`دسترس‌پذیری در وضعیت مطلوب (${kpi.avail}٪)`});
+  if(st.mttrMax && kpi.mttr>st.mttrMax) ins.push({color:'var(--red)',icon:'⏱️',text:`MTTR (${kpi.mttr} دق) از حد مجاز (${st.mttrMax} دق) بیشتر است`});
+  if(st.mtbfTarget && kpi.mtbf && kpi.mtbf<st.mtbfTarget) ins.push({color:'var(--yellow)',icon:'📉',text:`MTBF (${kpi.mtbf} دق) از هدف (${st.mtbfTarget} دق) پایین‌تر است`});
+  if(ml.length>=3){
+    const last3=ml.slice(-3).map(l=>l.downtime);
+    if(last3[2]>last3[0]) ins.push({color:'var(--yellow)',icon:'📈',text:'روند افزایشی توقف — احتمال فرسودگی قطعات'});
+  }
+  if(kpi.totalFail>7) ins.push({color:'var(--red)',icon:'🔧',text:`تعداد خرابی بالا (${kpi.totalFail}) — بازنگری برنامه PM ضروری`});
+  return ins;
+}
+
+// ═══════════════════════════════════════════════════
+// MODAL HANDLERS
+// ═══════════════════════════════════════════════════
+function closeModal(id){ document.getElementById(id).style.display='none'; }
+
+function openAddMachine(){
+  editMachineId=null;
+  document.getElementById('machine-modal-title').textContent='افزودن دستگاه جدید';
+  ['name','loc','type','notes'].forEach(f=>document.getElementById('mf-'+f).value='');
+  document.getElementById('mf-status').value='فعال';
+  document.getElementById('mf-runtime').value='';
+  document.getElementById('modal-machine').style.display='flex';
+}
+
+function openEditMachine(id){
+  const m=machines.find(x=>x.id===id); if(!m) return;
+  editMachineId=id;
+  document.getElementById('machine-modal-title').textContent='ویرایش دستگاه';
+  document.getElementById('mf-name').value=m.name||'';
+  document.getElementById('mf-loc').value=m.location||'';
+  document.getElementById('mf-type').value=m.type||'';
+  document.getElementById('mf-status').value=m.status||'فعال';
+  document.getElementById('mf-runtime').value=m.runtime||'';
+  document.getElementById('mf-notes').value=m.notes||'';
+  document.getElementById('modal-machine').style.display='flex';
+}
+
+function saveMachine(){
+  const name=document.getElementById('mf-name').value.trim();
+  if(!name){alert('نام دستگاه الزامی است');return;}
+  if(editMachineId){
+    machines=machines.map(m=>m.id===editMachineId?{...m,
+      name,location:document.getElementById('mf-loc').value,
+      type:document.getElementById('mf-type').value,
+      status:document.getElementById('mf-status').value,
+      runtime:Number(document.getElementById('mf-runtime').value)||m.runtime||0,
+      notes:document.getElementById('mf-notes').value}:m);
+  } else {
+    machines.push({id:Date.now(),name,
+      location:document.getElementById('mf-loc').value,
+      type:document.getElementById('mf-type').value,
+      status:document.getElementById('mf-status').value,
+      runtime:Number(document.getElementById('mf-runtime').value)||0,
+      notes:document.getElementById('mf-notes').value,
+      settings:{availTarget:90,availMin:80,mtbfTarget:300,mttrMax:60,period:'all'}});
+  }
+  saveMachines(); closeModal('modal-machine'); render();
+}
+
+function deleteMachine(id){
+  if(!confirm('دستگاه و تمام رویدادهای آن حذف شوند؟')) return;
+  machines=machines.filter(m=>m.id!==id);
+  logs=logs.filter(l=>l.machineId!==id);
+  saveMachines(); saveLogs();
+  showPage('machines');
+}
+
+let activeLogMachineId=null;
+function openAddLog(mid){
+  activeLogMachineId=mid;
+  ['date','code','failures','downtime','labor','parts','desc'].forEach(f=>{
+    const el=document.getElementById('lf-'+f); if(el) el.value='';
+  });
+  document.getElementById('log-preview').style.display='none';
+  document.getElementById('modal-log').style.display='flex';
+}
+
+['lf-failures','lf-downtime'].forEach(id=>{
+  document.addEventListener('change',e=>{
+    if(e.target.id===id) updateLogPreview();
+  });
+  document.addEventListener('input',e=>{
+    if(e.target.id===id) updateLogPreview();
+  });
+});
+
+function updateLogPreview(){
+  const f=Number(document.getElementById('lf-failures').value);
+  const dt=Number(document.getElementById('lf-downtime').value);
+  if(!f) return;
+  const mttr=f?+(dt/f).toFixed(1):0;
+  const m=machines.find(x=>x.id===activeLogMachineId);
+  const rt=(m?.runtime||0)*60;
+  const existFail=getMachineLogs(activeLogMachineId,'all').reduce((s,l)=>s+l.failures,0);
+  const totalFail=existFail+f;
+  const mtbf=rt&&totalFail?+(rt/totalFail).toFixed(1):0;
+  const avail=mtbf&&mttr?(+((mtbf/(mtbf+mttr))*100).toFixed(1)):0;
+  const pr=document.getElementById('log-preview');
+  pr.style.display='flex';
+  pr.innerHTML=`
+    <div style="text-align:center"><div style="font-size:18px;font-weight:800;color:var(--accent)">${mtbf}<span style="font-size:11px"> دق</span></div><div style="font-size:10px;color:var(--muted)">MTBF</div></div>
+    <div style="text-align:center"><div style="font-size:18px;font-weight:800;color:var(--yellow)">${mttr}<span style="font-size:11px"> دق</span></div><div style="font-size:10px;color:var(--muted)">MTTR</div></div>
+    <div style="text-align:center"><div style="font-size:18px;font-weight:800;color:${avail>90?'var(--green)':avail>80?'var(--yellow)':'var(--red)'}">${avail}٪</div><div style="font-size:10px;color:var(--muted)">Availability</div></div>`;
+}
+
+function saveLog(){
+  const f=Number(document.getElementById('lf-failures').value);
+  if(!f||f<1){alert('تعداد خرابی الزامی است');return;}
+  const log={
+    id:Date.now(), machineId:activeLogMachineId,
+    date:document.getElementById('lf-date').value||new Date().toLocaleDateString('fa-IR'),
+    failureCode:document.getElementById('lf-code').value,
+    failures:f,
+    downtime:Number(document.getElementById('lf-downtime').value)||0,
+    labor:Number(document.getElementById('lf-labor').value)||0,
+    parts:document.getElementById('lf-parts').value,
+    desc:document.getElementById('lf-desc').value,
+  };
+  logs.push(log); saveLogs();
+  closeModal('modal-log');
+  if(page==='detail') showPage('detail', activeLogMachineId);
+  else render();
+}
+
+function deleteLog(lid, mid){
+  if(!confirm('این رویداد حذف شود؟')) return;
+  logs=logs.filter(l=>l.id!==lid); saveLogs();
+  showPage('detail', mid);
+}
+
+// Settings
+let settingsMid=null;
+function openSettings(mid){
+  settingsMid=mid;
+  const m=machines.find(x=>x.id===mid);
+  const st=m?.settings||{};
+  document.getElementById('st-avail-target').value=st.availTarget||90;
+  document.getElementById('st-avail-min').value=st.availMin||80;
+  document.getElementById('st-mtbf-target').value=st.mtbfTarget||300;
+  document.getElementById('st-mttr-max').value=st.mttrMax||60;
+  document.getElementById('st-runtime').value=m?.runtime||0;
+  currentPeriod=st.period||'all';
+  document.querySelectorAll('.period-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('pb-'+currentPeriod)?.classList.add('active');
+  document.getElementById('modal-settings').style.display='flex';
+}
+
+function setPeriod(p){
+  currentPeriod=p;
+  document.querySelectorAll('.period-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('pb-'+p)?.classList.add('active');
+}
+
+function saveSettings(){
+  const m=machines.find(x=>x.id===settingsMid); if(!m) return;
+  if(!m.settings) m.settings={};
+  m.settings.availTarget=Number(document.getElementById('st-avail-target').value)||90;
+  m.settings.availMin=Number(document.getElementById('st-avail-min').value)||80;
+  m.settings.mtbfTarget=Number(document.getElementById('st-mtbf-target').value)||300;
+  m.settings.mttrMax=Number(document.getElementById('st-mttr-max').value)||60;
+  m.settings.period=currentPeriod;
+  m.runtime=Number(document.getElementById('st-runtime').value)||m.runtime||0;
+  saveMachines(); closeModal('modal-settings');
+  if(page==='detail') showPage('detail', settingsMid);
+}
+
+// ═══════════════════════════════════════════════════
+// EXPORT / IMPORT
+// ═══════════════════════════════════════════════════
+function exportJSON(){
+  const blob=new Blob([JSON.stringify({machines,logs},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='cmms-backup-'+Date.now()+'.json';a.click();
+}
+
+function importJSON(input){
+  const file=input.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const d=JSON.parse(e.target.result);
+      if(d.machines) machines=d.machines;
+      if(d.logs) logs=d.logs;
+      saveMachines(); saveLogs(); render();
+      alert('داده‌ها با موفقیت بارگذاری شدند');
+    }catch{alert('فایل نامعتبر است');}
+  };
+  reader.readAsText(file);
+  input.value='';
+}
+
+function buildExcelData(machineFilter=null){
+  const rows=[];
+  const mList = machineFilter ? machines.filter(m=>m.id===machineFilter) : machines;
+  mList.forEach(m=>{
+    const ml=getMachineLogs(m.id,'all');
+    let cumFail=0,cumDT=0;
+    const runtimeMin=(m.runtime||0)*60;
+    [...ml].sort((a,b)=>a.id-b.id).forEach((l,i)=>{
+      cumFail+=Number(l.failures); cumDT+=Number(l.downtime);
+      const rowMttr=l.failures?+(l.downtime/l.failures).toFixed(1):0;
+      const cumMtbf=cumFail&&runtimeMin?+(runtimeMin/cumFail).toFixed(1):'';
+      const cumAvail=(cumMtbf&&rowMttr)?+((cumMtbf/(cumMtbf+rowMttr))*100).toFixed(1):'';
+      rows.push({
+        'نام دستگاه':m.name,'محل':m.location,'نوع':m.type,
+        'تاریخ':l.date,'کد خرابی':l.failureCode||'',
+        'تعداد خرابی':l.failures,'توقف (دق)':l.downtime,
+        'MTTR این رویداد':rowMttr,'MTBF انباشته':cumMtbf,'Availability انباشته (٪)':cumAvail,
+        'نفر-ساعت':l.labor||0,'قطعه مصرفی':l.parts||'','شرح':l.desc||''
+      });
+    });
+  });
+  return rows;
+}
+
+function exportExcel(){
+  const rows=buildExcelData();
+  if(!rows.length){alert('داده‌ای برای خروجی وجود ندارد');return;}
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.json_to_sheet(rows);
+  ws['!cols']=[{wch:20},{wch:10},{wch:12},{wch:14},{wch:10},{wch:10},{wch:10},{wch:12},{wch:12},{wch:16},{wch:10},{wch:18},{wch:30}];
+  XLSX.utils.book_append_sheet(wb,ws,'رویدادها');
+
+  // Summary sheet
+  const sumRows=machines.map(m=>{
+    const ml=getMachineLogs(m.id,'all');
+    const kpi=calcKPI(ml,m.runtime);
+    return {'نام دستگاه':m.name,'وضعیت':m.status,'تعداد رویداد':ml.length,
+      'کل خرابی':kpi.totalFail,'کل توقف (دق)':kpi.totalDT,'MTBF':kpi.mtbf,'MTTR':kpi.mttr,'Availability (٪)':kpi.avail,'نفر-ساعت':kpi.totalLab};
+  });
+  const ws2=XLSX.utils.json_to_sheet(sumRows);
+  XLSX.utils.book_append_sheet(wb,ws2,'خلاصه');
+  XLSX.writeFile(wb,'CMMS-Report-'+Date.now()+'.xlsx');
+}
+
+function exportExcelMachine(mid){
+  const rows=buildExcelData(mid);
+  if(!rows.length){alert('داده‌ای برای خروجی وجود ندارد');return;}
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.json_to_sheet(rows);
+  XLSX.utils.book_append_sheet(wb,ws,'رویدادها');
+  const m=machines.find(x=>x.id===mid);
+  XLSX.writeFile(wb,'CMMS-'+( m?.name||mid)+'-'+Date.now()+'.xlsx');
+}
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+render();
+</script>
+</body>
+</html>
